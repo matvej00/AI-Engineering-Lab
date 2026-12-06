@@ -15,11 +15,13 @@
   без ручной работы в Excel.
 - **Что реально работает:** `python -m src.expenses --input data/expenses.csv
   --output dist` строит отчёт по 19 тратам; на некорректных данных программа
-  завершается с кодом 1 и сообщением с номером строки.
+  завершается с кодом 1 и сообщением с номером строки. Онлайн-результат —
+  https://matvej00.github.io/AI-Engineering-Lab/ (GitHub Pages, обновляется
+  Project CI).
 - **Что создано или существенно изменено именно в этом задании:** весь
   проект. Репозиторий начинался с пустого README — добавлены код, тесты,
-  проверка данных, независимая сверка результата, два workflow, README,
-  эта форма и `AI_MODELS.md`.
+  проверка данных, независимая сверка результата, два workflow с публикацией
+  отчёта и дашборда, README, эта форма и `AI_MODELS.md`.
 - **Если использован старый проект:** не применимо.
 
 ## Quality CI — проверка качества
@@ -83,14 +85,18 @@
   кодом, а не импортом модуля проекта) сверяет количество трат, итог, суммы
   по категориям и месяцам, самую крупную трату, период, `manifest.json`,
   `report.md` и `dashboard.html`; job **publish** скачивает артефакт и
-  коммитит его в `reports/latest/`.
+  коммитит его в `reports/latest/`; job **pages** публикует дашборд на
+  GitHub Pages.
 - **Ссылка на успешный запуск:**
-  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47639182813
-  — оба job завершены успешно.
+  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47645253911
+  — все три job (`build`, `publish`, `pages`) завершены успешно.
 - **Результат, созданный CI:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/reports/latest/report.md
   (рядом: `summary.json`, `dashboard.html`, `verification.json` с протоколом
   проверки; вкладка **Artifacts** запуска — архив `expense-report`).
+- **Сайт на GitHub Pages:** https://matvej00.github.io/AI-Engineering-Lab/ —
+  собирается job `pages` из `dashboard.html` того же запуска
+  (`upload-pages-artifact` + `deploy-pages`), source Pages — «GitHub Actions».
 - **Где увидеть, что результат создан именно CI:**
   коммит
   [`3e8bbe2`](https://github.com/matvej00/AI-Engineering-Lab/commit/3e8bbe2856e99570a14b08b0ddfc22851ef364bf)
@@ -115,9 +121,11 @@
 
 ## Как проверить за минуту
 
-1. Открыть `reports/latest/report.md` и сравнить итог с `data/expenses.csv`.
+1. Открыть https://matvej00.github.io/AI-Engineering-Lab/ — дашборд, который
+   опубликовал Project CI, и сравнить итог с `data/expenses.csv`.
 2. Открыть Quality CI (запуск 47639182824): в Summary — таблица проверок,
    в шагах — команды и их вывод.
-3. Открыть Project CI (запуск 47639182813): job build показывает `[VERIFY] PASS`
-   по всем пунктам, job publish — коммит с опубликованным отчётом.
+3. Открыть Project CI (запуск 47645253911): job build показывает `[VERIFY] PASS`
+   по всем пунктам, job publish — коммит с опубликованным отчётом, job pages —
+   деплой на GitHub Pages.
 4. Открыть `AI_MODELS.md`.
