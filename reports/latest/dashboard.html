@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExpenseLens — отчёт о расходах</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 46rem;
+         padding: 2rem 1rem; line-height: 1.5; }
+  h1 { margin-bottom: .25rem; }
+  .muted { opacity: .7; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .card { border: 1px solid #8884; border-radius: .75rem; padding: .75rem 1rem;
+          flex: 1 1 10rem; }
+  .card b { display: block; font-size: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .4rem .5rem; text-align: left; }
+  tbody tr + tr { border-top: 1px solid #8884; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-cell { width: 40%; }
+  .bar { display: block; height: .6rem; border-radius: .3rem;
+         background: #4c7dd8; min-width: 1px; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; justify-content: space-between; padding: .25rem 0; }
+  footer { margin-top: 2rem; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>ExpenseLens</h1>
+<p class="muted">Источник: expenses.csv · период
+2026-09-01 — 2026-11-23</p>
+<div class="cards">
+  <div class="card">Всего потрачено<b>116932.15</b></div>
+  <div class="card">Количество трат<b>19</b></div>
+  <div class="card">Средняя трата<b>6154.32</b></div>
+</div>
+<h2>По категориям</h2>
+<table>
+<thead><tr><th>Категория</th><th></th><th class="num">Сумма</th>
+<th class="num">Доля</th></tr></thead>
+<tbody>
+<tr><th scope='row'>жильё</th><td class='bar-cell'><span class='bar' style='width:82.1%'></span></td><td class='num'>96000.00</td><td class='num'>82.1%</td></tr>
+<tr><th scope='row'>продукты</th><td class='bar-cell'><span class='bar' style='width:7.0%'></span></td><td class='num'>8171.65</td><td class='num'>7.0%</td></tr>
+<tr><th scope='row'>здоровье</th><td class='bar-cell'><span class='bar' style='width:3.8%'></span></td><td class='num'>4440.00</td><td class='num'>3.8%</td></tr>
+<tr><th scope='row'>развлечения</th><td class='bar-cell'><span class='bar' style='width:3.1%'></span></td><td class='num'>3600.00</td><td class='num'>3.1%</td></tr>
+<tr><th scope='row'>транспорт</th><td class='bar-cell'><span class='bar' style='width:2.4%'></span></td><td class='num'>2750.00</td><td class='num'>2.4%</td></tr>
+<tr><th scope='row'>кафе</th><td class='bar-cell'><span class='bar' style='width:1.7%'></span></td><td class='num'>1970.50</td><td class='num'>1.7%</td></tr>
+</tbody>
+</table>
+<h2>По месяцам</h2>
+<ul><li><span>2026-09</span><b>41470.95</b></li><li><span>2026-10</span><b>38620.90</b></li><li><span>2026-11</span><b>36840.30</b></li></ul>
+<h2>Самая крупная трата</h2>
+<p>2026-09-01: жильё на 32000.00
+(аренда квартиры)</p>
+<footer class="muted">Страница сгенерирована ExpenseLens без внешних зависимостей.</footer>
+</body>
+</html>

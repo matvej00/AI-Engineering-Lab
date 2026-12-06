@@ -1,0 +1,11 @@
+{
+  "project": "expense-lens",
+  "source": "expenses.csv",
+  "count": 19,
+  "total": 116932.15,
+  "files": [
+    "summary.json",
+    "report.md",
+    "dashboard.html"
+  ]
+}

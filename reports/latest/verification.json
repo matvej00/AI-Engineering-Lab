@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Все артефакты отчёта на месте",
+      "status": "PASS",
+      "detail": "summary.json, report.md, dashboard.html, manifest.json"
+    },
+    {
+      "name": "Количество трат совпадает с CSV",
+      "status": "PASS",
+      "detail": "в отчёте 19, в CSV 19"
+    },
+    {
+      "name": "Итоговая сумма совпадает с CSV",
+      "status": "PASS",
+      "detail": "в отчёте 116932.15, в CSV 116932.15"
+    },
+    {
+      "name": "Суммы по категориям совпадают",
+      "status": "PASS",
+      "detail": "6 ключей"
+    },
+    {
+      "name": "Суммы по месяцам совпадают",
+      "status": "PASS",
+      "detail": "3 ключей"
+    },
+    {
+      "name": "Самая крупная трата определена верно",
+      "status": "PASS",
+      "detail": "в отчёте 2026-09-01 / жильё / 32000.0, в CSV 2026-09-01 / жильё"
+    },
+    {
+      "name": "Период совпадает с CSV",
+      "status": "PASS",
+      "detail": "2026-09-01..2026-11-23"
+    },
+    {
+      "name": "manifest.json согласован с отчётом",
+      "status": "PASS",
+      "detail": "files=['dashboard.html', 'report.md', 'summary.json']"
+    },
+    {
+      "name": "report.md содержит итог и все категории",
+      "status": "PASS",
+      "detail": "итог 116932.15"
+    },
+    {
+      "name": "dashboard.html содержит итог и все категории",
+      "status": "PASS",
+      "detail": "итог 116932.15"
+    }
+  ]
+}
