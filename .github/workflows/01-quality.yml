@@ -38,9 +38,9 @@ jobs:
       # первой выполняются с `if: always()`, чтобы в одном запуске была
       # диагностика по всем из них. Падение любого шага делает job красным:
       # ошибки не скрываются и не заменяются печатью PASS.
-      - name: "Проверка 1/4 · Данные: контракт входного CSV (scripts/check_data.py)"
+      - name: "Проверка 1/4 · Данные: контракт всех CSV из data/ (scripts/check_data.py)"
         id: data
-        run: python scripts/check_data.py data/expenses.csv
+        run: python scripts/check_data.py
 
       - name: "Проверка 2/4 · Статический анализ: ruff check"
         id: lint
@@ -70,7 +70,7 @@ jobs:
             echo ""
             echo "| № | Что проверяется | Чем | Результат |"
             echo "|---|---|---|---|"
-            echo "| 1 | Контракт входных данных: заголовок CSV, ISO-даты, положительные суммы с двумя знаками, непустые категории | \`python scripts/check_data.py data/expenses.csv\` | **${{ steps.data.outcome }}** |"
+            echo "| 1 | Контракт входных данных: заголовок CSV, ISO-даты, положительные суммы с двумя знаками, непустые категории — для всех наборов в \`data/\` | \`python scripts/check_data.py\` | **${{ steps.data.outcome }}** |"
             echo "| 2 | Статический анализ: ошибки, неиспользуемые и неотсортированные импорты | \`python -m ruff check .\` | **${{ steps.lint.outcome }}** |"
             echo "| 3 | Единый формат кода | \`python -m ruff format --check .\` | **${{ steps.fmt.outcome }}** |"
             echo "| 4 | Поведение проекта: разбор CSV, валидация ошибок, расчёт сводки, генерация артефактов, экранирование HTML | \`python -m pytest -v\` (все тесты из \`tests/\`) | **${{ steps.tests.outcome }}** |"

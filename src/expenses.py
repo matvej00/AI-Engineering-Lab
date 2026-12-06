@@ -11,6 +11,9 @@
 Запуск::
 
     python -m src.expenses --input data/expenses.csv --output dist
+    python -m src.expenses --dataset vacation
+    python -m src.expenses --list
+    python -m src.expenses            # интерактивный выбор набора из data/
 """
 
 from __future__ import annotations
@@ -24,6 +27,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+
+from src.datasets import choose, discover, listing, resolve
 
 REQUIRED_COLUMNS = ("date", "category", "amount")
 PROJECT_NAME = "expense-lens"
@@ -279,23 +284,74 @@ def build_report(source: Path, output: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     """Точка входа CLI."""
-    parser = argparse.ArgumentParser(description="Построить отчёт о расходах из CSV")
-    parser.add_argument("--input", type=Path, required=True, help="входной CSV")
+    parser = argparse.ArgumentParser(
+        description="Построить отчёт о расходах из CSV",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Примеры:\n"
+            "  python -m src.expenses --list\n"
+            "  python -m src.expenses --dataset vacation\n"
+            "  python -m src.expenses --input data/expenses.csv --output dist\n"
+        ),
+    )
+    source_group = parser.add_mutually_exclusive_group()
+    source_group.add_argument("--input", type=Path, help="путь к CSV с тратами")
+    source_group.add_argument(
+        "--dataset", help="имя набора из data/ (например, vacation)"
+    )
     parser.add_argument(
-        "--output", type=Path, required=True, help="каталог для артефактов"
+        "--output",
+        type=Path,
+        help="каталог для артефактов (по умолчанию dist/<набор>)",
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="показать наборы в data/ и выйти"
     )
     args = parser.parse_args(argv)
 
+    datasets = discover()
+    if args.list:
+        for line in listing(datasets):
+            print(line)
+        return 0
+
+    source: Path
+    if args.dataset:
+        try:
+            source = resolve(args.dataset)
+        except ValueError as error:
+            print(f"Ошибка: {error}", file=sys.stderr)
+            return 1
+    elif args.input:
+        source = args.input
+    else:
+        for line in listing(datasets):
+            print(line)
+        if not datasets:
+            print("Создайте CSV в data/ или укажите --input ПУТЬ", file=sys.stderr)
+            return 2
+        if not sys.stdin.isatty():
+            print(
+                "Выберите набор: --dataset ИМЯ, --input ПУТЬ или --list",
+                file=sys.stderr,
+            )
+            return 2
+        selected = choose(datasets)
+        if selected is None:
+            print("Выбор отменён", file=sys.stderr)
+            return 2
+        source = selected
+
+    output = args.output or Path("dist") / source.stem
     try:
-        summary = build_report(args.input, args.output)
+        summary = build_report(source, output)
     except (OSError, ValueError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
 
     print(
-        f"Готово: трат — {summary['count']}, "
-        f"всего — {summary['total']:.2f}, "
-        f"файлы — {args.output}"
+        f"Готово: набор {source.stem}, трат — {summary['count']}, "
+        f"всего — {summary['total']:.2f}, файлы — {output}"
     )
     return 0
 

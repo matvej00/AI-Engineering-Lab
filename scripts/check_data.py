@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import csv
+import glob
 import re
 import sys
 from datetime import date
@@ -102,14 +103,40 @@ def check_file(path: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Проверить все переданные CSV-файлы и вернуть код выхода."""
-    paths = [Path(arg) for arg in (argv if argv is not None else sys.argv[1:])]
-    if not paths:
-        paths = [Path("data/expenses.csv")]
+def expand(argument: str) -> list[Path]:
+    """Развернуть аргумент CLI: файл, каталог или маска ``data/*.csv``."""
+    path = Path(argument)
+    if path.is_dir():
+        return sorted(path.glob("*.csv"))
+    if any(symbol in argument for symbol in "*?["):
+        return [Path(item) for item in sorted(glob.glob(argument))]
+    return [path]
 
+
+def main(argv: list[str] | None = None) -> int:
+    """Проверить переданные CSV-файлы (по умолчанию все из data/)."""
+    arguments = argv if argv is not None else sys.argv[1:]
+    if not arguments:
+        arguments = ["data"]
+
+    paths: list[Path] = []
     all_errors: list[str] = []
+    for argument in arguments:
+        found = expand(argument)
+        if not found:
+            all_errors.append(f"не найдено CSV-файлов: {argument}")
+        paths.extend(found)
+
+    seen: set[Path] = set()
+    unique_paths = []
     for path in paths:
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique_paths.append(path)
+    print(f"[DATA] файлов к проверке: {len(unique_paths)}")
+
+    for path in unique_paths:
         errors, warnings = check_file(path)
         if warnings:
             print(f"[DATA] предупреждения для {path}:")

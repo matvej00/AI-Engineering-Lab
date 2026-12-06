@@ -173,3 +173,42 @@ def test_cli_returns_error_for_invalid_data(
     code = expenses.main(["--input", str(source), "--output", str(tmp_path / "dist")])
     assert code == 1
     assert "Ошибка" in capsys.readouterr().err
+
+
+def test_cli_lists_datasets(capsys: pytest.CaptureFixture) -> None:
+    code = expenses.main(["--list"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "Доступные наборы данных" in out
+    assert "vacation" in out
+    assert "expenses" in out
+
+
+def test_cli_uses_named_dataset(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    output = tmp_path / "vacation"
+    code = expenses.main(["--dataset", "vacation", "--output", str(output)])
+    assert code == 0
+    summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+    assert summary["source"] == "vacation.csv"
+    assert summary["total"] == 55700.50
+    assert "набор vacation" in capsys.readouterr().out
+
+
+def test_cli_unknown_dataset_suggests_existing(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    code = expenses.main(["--dataset", "nope", "--output", str(tmp_path / "out")])
+    assert code == 1
+    error = capsys.readouterr().err
+    assert "не найден" in error
+    assert "vacation" in error
+
+
+def test_cli_without_arguments_prints_catalog(
+    capsys: pytest.CaptureFixture,
+) -> None:
+    code = expenses.main([])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "Доступные наборы данных" in captured.out
+    assert "--dataset" in captured.err
