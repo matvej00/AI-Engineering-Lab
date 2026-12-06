@@ -31,8 +31,9 @@
 - **Ссылка на workflow:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/.github/workflows/01-quality.yml
 - **Ссылка на успешный запуск на коде проекта:**
-  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47639182824
-  (коммит `004b462`, все четыре проверки успешны).
+  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040388
+  (коммит `5d35f7d`, все четыре проверки успешны: контракт всех шести CSV и
+  35 тестов).
 - **Актуальный статус для `main`:**
   https://github.com/matvej00/AI-Engineering-Lab/actions/workflows/01-quality.yml
   — на странице workflow виден последний запуск; он же запускается на каждый
@@ -90,7 +91,7 @@
   коммитит его в `reports/latest/`; job **pages** публикует дашборд на
   GitHub Pages.
 - **Ссылка на успешный запуск:**
-  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47645253911
+  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040480
   — все три job (`build`, `publish`, `pages`) завершены успешно.
 - **Результат, созданный CI:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/reports/latest/report.md
@@ -105,6 +106,15 @@
   «Project CI: отчёт о расходах (run 47639182813)» от `github-actions[bot]`.
   В предыдущем коммите `004b462` каталога `reports/` не было, а в сообщении
   коммита указан id запуска, который эти файлы создал.
+- **Инцидент и исправление (реакция на замечание CI):** первый запуск с новыми
+  наборами данных
+  ([47646831117](https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47646831117))
+  упал на job `pages`: `deploy-pages` не увидел только что загруженный
+  артефакт (`Fetching artifact metadata failed`), а повтор job упёрся в
+  дубликат артефакта `github-pages`. Исправлено в коммите `5d35f7d`: перед
+  деплоем добавлена пауза 10 с, а повтор выполняется без повторной загрузки
+  артефакта; если обе попытки падают — job красный. Следующий запуск
+  (47647040480) зелёный.
 
 ## Декларация моделей ИИ
 
@@ -125,9 +135,9 @@
 
 1. Открыть https://matvej00.github.io/AI-Engineering-Lab/ — дашборд, который
    опубликовал Project CI, и сравнить итог с `data/expenses.csv`.
-2. Открыть Quality CI (запуск 47639182824): в Summary — таблица проверок,
+2. Открыть Quality CI (запуск 47647040388): в Summary — таблица проверок,
    в шагах — команды и их вывод.
-3. Открыть Project CI (запуск 47645253911): job build показывает `[VERIFY] PASS`
+3. Открыть Project CI (запуск 47647040480): job build показывает `[VERIFY] PASS`
    по всем пунктам, job publish — коммит с опубликованным отчётом, job pages —
    деплой на GitHub Pages.
 4. Открыть `AI_MODELS.md`.
