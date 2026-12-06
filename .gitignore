@@ -1,0 +1,15 @@
+# Примеры; дополните правилами для своего языка и проекта.
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+*.pyc
+.DS_Store
+
+# Локальное окружение разработки
+.venv/

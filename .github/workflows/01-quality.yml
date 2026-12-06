@@ -1,0 +1,88 @@
+name: 01 - Quality CI
+
+# Запускается на каждый push в main, на pull request и вручную.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Качество кода и данных ExpenseLens
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Подготовить Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Установить инструменты (pip install -r requirements-dev.txt)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      # Каждый шаг ниже — содержательная проверка проекта. Проверки после
+      # первой выполняются с `if: always()`, чтобы в одном запуске была
+      # диагностика по всем из них. Падение любого шага делает job красным:
+      # ошибки не скрываются и не заменяются печатью PASS.
+      - name: "Проверка 1/4 · Данные: контракт входного CSV (scripts/check_data.py)"
+        id: data
+        run: python scripts/check_data.py data/expenses.csv
+
+      - name: "Проверка 2/4 · Статический анализ: ruff check"
+        id: lint
+        if: always()
+        run: python -m ruff check . --output-format=github
+
+      - name: "Проверка 3/4 · Форматирование: ruff format --check"
+        id: fmt
+        if: always()
+        run: python -m ruff format --check .
+
+      - name: "Проверка 4/4 · Функциональные тесты: pytest"
+        id: tests
+        if: always()
+        run: |
+          mkdir -p reports
+          python -m pytest -v --junitxml=reports/pytest.xml
+
+      - name: Сводка проверок в Summary запуска
+        if: always()
+        run: |
+          {
+            echo "## Quality CI — что и как проверялось"
+            echo ""
+            echo "Проект: **ExpenseLens** (анализатор личных расходов)."
+            echo "Проверяется актуальный коммит: \`${{ github.sha }}\`."
+            echo ""
+            echo "| № | Что проверяется | Чем | Результат |"
+            echo "|---|---|---|---|"
+            echo "| 1 | Контракт входных данных: заголовок CSV, ISO-даты, положительные суммы с двумя знаками, непустые категории | \`python scripts/check_data.py data/expenses.csv\` | **${{ steps.data.outcome }}** |"
+            echo "| 2 | Статический анализ: ошибки, неиспользуемые и неотсортированные импорты | \`python -m ruff check .\` | **${{ steps.lint.outcome }}** |"
+            echo "| 3 | Единый формат кода | \`python -m ruff format --check .\` | **${{ steps.fmt.outcome }}** |"
+            echo "| 4 | Поведение проекта: разбор CSV, валидация ошибок, расчёт сводки, генерация артефактов, экранирование HTML | \`python -m pytest -v\` (все тесты из \`tests/\`) | **${{ steps.tests.outcome }}** |"
+            echo ""
+            echo "Подробная диагностика каждого шага — в его логе выше."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Сохранить отчёт pytest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-pytest-report
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

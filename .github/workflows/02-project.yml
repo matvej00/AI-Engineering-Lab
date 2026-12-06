@@ -1,0 +1,92 @@
+name: 02 - Project CI
+
+# Полезный сценарий проекта: построить отчёт о расходах, доказать его
+# корректность независимым пересчётом и опубликовать результат в репозитории.
+# Запускается при изменениях данных/кода проекта и вручную.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "src/**"
+      - "scripts/**"
+      - ".github/workflows/02-project.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: project-ci-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Построить отчёт о расходах
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Подготовить Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Построить отчёт (python -m src.expenses)
+        run: python -m src.expenses --input data/expenses.csv --output dist
+
+      - name: Проверить отчёт независимым пересчётом (scripts/verify_result.py)
+        run: python scripts/verify_result.py --input data/expenses.csv --report dist
+
+      - name: Показать отчёт в Summary запуска
+        run: cat dist/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Выгрузить артефакт отчёта
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-report
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Опубликовать отчёт в репозитории
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Получить артефакт отчёта
+        uses: actions/download-artifact@v4
+        with:
+          name: expense-report
+          path: reports/latest
+
+      - name: Закоммитить отчёт в reports/latest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/latest
+          if git diff --cached --quiet; then
+            echo "Отчёт не изменился — новый коммит не нужен."
+          else
+            git commit -m "Project CI: отчёт о расходах (run ${{ github.run_id }})"
+            git push origin HEAD:main
+            echo "Отчёт опубликован коммитом $(git rev-parse --short HEAD)."
+          fi
+
+      - name: Ссылки на результат в Summary запуска
+        run: |
+          {
+            echo "## Project CI — где смотреть результат"
+            echo ""
+            echo "Результат создан этим запуском и закоммичен в ветку \`main\`:"
+            echo ""
+            echo "- Отчёт: https://github.com/${{ github.repository }}/blob/main/reports/latest/report.md"
+            echo "- Сводка JSON: https://github.com/${{ github.repository }}/blob/main/reports/latest/summary.json"
+            echo "- Дашборд: https://github.com/${{ github.repository }}/blob/main/reports/latest/dashboard.html"
+            echo "- Протокол независимой проверки: https://github.com/${{ github.repository }}/blob/main/reports/latest/verification.json"
+            echo "- Артефакт запуска \`expense-report\`: вкладка **Artifacts** этого запуска"
+          } >> "$GITHUB_STEP_SUMMARY"
