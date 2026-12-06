@@ -31,8 +31,8 @@
 - **Ссылка на workflow:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/.github/workflows/01-quality.yml
 - **Ссылка на успешный запуск на коде проекта:**
-  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040388
-  (коммит `5d35f7d`, все четыре проверки успешны: контракт всех шести CSV и
+  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647579030
+  (коммит `856508c`, все четыре проверки успешны: контракт всех шести CSV и
   45 тестов).
 - **Актуальный статус для `main`:**
   https://github.com/matvej00/AI-Engineering-Lab/actions/workflows/01-quality.yml
@@ -92,7 +92,7 @@
   job **publish** скачивает артефакт отчёта и коммитит его в `reports/latest/`;
   job **pages** публикует сайт на GitHub Pages.
 - **Ссылка на успешный запуск:**
-  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040480
+  https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647579035
   — все три job (`build`, `publish`, `pages`) завершены успешно.
 - **Результат, созданный CI:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/reports/latest/report.md
@@ -141,9 +141,9 @@
 1. Открыть https://matvej00.github.io/AI-Engineering-Lab/ — дашборд, который
    опубликовал Project CI; выбрать набор в списке «Набор данных» и сравнить
    итог с соответствующим CSV из `data/`.
-2. Открыть Quality CI (запуск 47647040388): в Summary — таблица проверок,
+2. Открыть Quality CI (запуск 47647579030): в Summary — таблица проверок,
    в шагах — команды и их вывод.
-3. Открыть Project CI (запуск 47647040480): job build показывает `[VERIFY] PASS`
+3. Открыть Project CI (запуск 47647579035): job build показывает `[VERIFY] PASS`
    по всем пунктам, job publish — коммит с опубликованным отчётом, job pages —
-   деплой на GitHub Pages.
+   деплой сайта со всеми наборами.
 4. Открыть `AI_MODELS.md`.
