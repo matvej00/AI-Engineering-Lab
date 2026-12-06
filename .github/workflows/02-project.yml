@@ -84,9 +84,55 @@ jobs:
             echo ""
             echo "Результат создан этим запуском и закоммичен в ветку \`main\`:"
             echo ""
+            echo "- Дашборд на GitHub Pages: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
             echo "- Отчёт: https://github.com/${{ github.repository }}/blob/main/reports/latest/report.md"
             echo "- Сводка JSON: https://github.com/${{ github.repository }}/blob/main/reports/latest/summary.json"
-            echo "- Дашборд: https://github.com/${{ github.repository }}/blob/main/reports/latest/dashboard.html"
+            echo "- Дашборд в репозитории: https://github.com/${{ github.repository }}/blob/main/reports/latest/dashboard.html"
             echo "- Протокол независимой проверки: https://github.com/${{ github.repository }}/blob/main/reports/latest/verification.json"
             echo "- Артефакт запуска \`expense-report\`: вкладка **Artifacts** этого запуска"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  pages:
+    name: Опубликовать дашборд на GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Получить артефакт отчёта
+        uses: actions/download-artifact@v4
+        with:
+          name: expense-report
+          path: site
+
+      - name: Сделать index.html из дашборда
+        run: |
+          cp site/dashboard.html site/index.html
+          ls -la site
+
+      - name: Настроить GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Загрузить сайт как артефакт Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Опубликовать на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Ссылка на сайт в Summary запуска
+        run: |
+          {
+            echo "## Дашборд опубликован"
+            echo ""
+            echo "**https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/**"
+            echo ""
+            echo "Страница собрана из \`dashboard.html\`, который создан job \`build\` этого запуска."
+          } >> "$GITHUB_STEP_SUMMARY"
+

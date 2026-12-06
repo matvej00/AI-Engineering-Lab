@@ -10,6 +10,9 @@ ExpenseLens превращает обычный CSV с тратами в гот�
 самостоятельно написанных CI-процесса (Quality CI и Project CI), документация
 и декларация моделей ИИ.
 
+**Дашборд онлайн (GitHub Pages):** https://matvej00.github.io/AI-Engineering-Lab/
+— страница собирается и публикуется Project CI из свежего отчёта.
+
 ## Что решает проект
 
 Ручной разбор выписки в Excel занимает время и легко ошибиться: забыл
@@ -143,9 +146,14 @@ CSV с заголовком; обязательны столбцы `date`, `cate
 4. **publish** — скачивает артефакт, кладёт его в `reports/latest/` и
    коммитит в `main` от имени `github-actions[bot]` с номером запуска в
    сообщении коммита.
+5. **pages** — собирает `site/` (дашборд как `index.html`), загружает
+   артефакт Pages и публикует его на GitHub Pages через
+   `actions/deploy-pages`. Сайт всегда отражает отчёт последнего запуска.
 
 Где смотреть результат:
 
+- **https://matvej00.github.io/AI-Engineering-Lab/** — дашборд на GitHub Pages
+  (собирается из `dashboard.html` этого же запуска);
 - [`reports/latest/report.md`](reports/latest/report.md) — отчёт, который
   рендерится прямо в GitHub;
 - [`reports/latest/summary.json`](reports/latest/summary.json) — машинная сводка;
