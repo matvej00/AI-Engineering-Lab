@@ -120,6 +120,18 @@ def test_render_dashboard_contains_total(tmp_path: Path) -> None:
     dashboard = render_dashboard(summary)
     assert "3920.50" in dashboard
     assert "ExpenseLens" in dashboard
+    assert "<select" not in dashboard
+
+
+def test_dashboard_has_dataset_switcher(tmp_path: Path) -> None:
+    summary = summarize(load_expenses(write_csv(tmp_path)))
+    summary["source"] = "expenses.csv"
+    dashboard = render_dashboard(
+        summary, datasets=["expenses", "vacation"], current="expenses"
+    )
+    assert "<select" in dashboard
+    assert '<option value="vacation.html">vacation</option>' in dashboard
+    assert '<option value="expenses.html" selected>expenses</option>' in dashboard
 
 
 def test_rejects_missing_columns(tmp_path: Path) -> None:

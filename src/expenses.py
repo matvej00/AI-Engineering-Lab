@@ -174,8 +174,34 @@ def render_report(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def render_dashboard(summary: dict) -> str:
-    """Сформировать автономную HTML-страницу с диаграммами."""
+def render_switcher(datasets: list[str], current: str | None) -> str:
+    """Сформировать выпадающий список наборов для навигации по страницам сайта."""
+    options = []
+    for name in datasets:
+        selected = " selected" if name == current else ""
+        options.append(
+            f'<option value="{html.escape(name)}.html"{selected}>'
+            f"{html.escape(name)}</option>"
+        )
+    return (
+        '<div class="switcher"><label>Набор данных: '
+        '<select onchange="if (this.value) location.href = this.value">'
+        + "".join(options)
+        + "</select></label></div>"
+    )
+
+
+def render_dashboard(
+    summary: dict,
+    datasets: list[str] | None = None,
+    current: str | None = None,
+) -> str:
+    """Сформировать автономную HTML-страницу с диаграммами.
+
+    Если передан список ``datasets``, в страницу добавляется выпадающий
+    список выбора набора: он ведёт на ``<имя>.html`` — так работает сайт
+    GitHub Pages, где для каждого CSV есть отдельная страница.
+    """
     total = summary["total"]
     bars = []
     for category, amount in summary["by_category"].items():
@@ -195,6 +221,9 @@ def render_dashboard(summary: dict) -> str:
         f"<li><span>{html.escape(month)}</span><b>{amount:.2f}</b></li>"
         for month, amount in summary["by_month"].items()
     )
+    switcher = (
+        render_switcher(datasets, current) if datasets and len(datasets) > 1 else ""
+    )
     top = summary["top_expense"]
     period = summary["period"]
     return f"""<!DOCTYPE html>
@@ -209,6 +238,10 @@ def render_dashboard(summary: dict) -> str:
          padding: 2rem 1rem; line-height: 1.5; }}
   h1 {{ margin-bottom: .25rem; }}
   .muted {{ opacity: .7; }}
+  .switcher {{ margin: .75rem 0 1rem; }}
+  .switcher select {{ font: inherit; padding: .3rem .5rem; border-radius: .4rem;
+                     border: 1px solid #8886; background: transparent;
+                     color: inherit; }}
   .cards {{ display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }}
   .card {{ border: 1px solid #8884; border-radius: .75rem; padding: .75rem 1rem;
           flex: 1 1 10rem; }}
@@ -227,6 +260,7 @@ def render_dashboard(summary: dict) -> str:
 </head>
 <body>
 <h1>ExpenseLens</h1>
+{switcher}
 <p class="muted">Источник: {html.escape(summary["source"])} · период
 {period["from"]} — {period["to"]}</p>
 <div class="cards">

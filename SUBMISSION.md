@@ -33,7 +33,7 @@
 - **Ссылка на успешный запуск на коде проекта:**
   https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040388
   (коммит `5d35f7d`, все четыре проверки успешны: контракт всех шести CSV и
-  35 тестов).
+  45 тестов).
 - **Актуальный статус для `main`:**
   https://github.com/matvej00/AI-Engineering-Lab/actions/workflows/01-quality.yml
   — на странице workflow виден последний запуск; он же запускается на каждый
@@ -46,7 +46,7 @@
 | 1 | Контракт входных данных (все шесть наборов в `data/`): заголовок, ISO-даты, положительные суммы ровно с двумя знаками, непустые категории; дубликаты — предупреждение | `python scripts/check_data.py` | успешно |
 | 2 | Статический анализ: ошибки, неиспользуемые и неотсортированные импорты | `python -m ruff check .` | успешно |
 | 3 | Единый формат кода | `python -m ruff format --check .` | успешно |
-| 4 | Поведение проекта: разбор CSV, сообщения об ошибках с номером строки, суммы и доли, состав артефактов, экранирование HTML, коды возврата CLI, выбор набора (`--list`, `--dataset`, интерактивно) | `python -m pytest -v` (35 тестов из `tests/`) | успешно |
+| 4 | Поведение проекта: разбор CSV, сообщения об ошибках с номером строки, суммы и доли, состав артефактов, экранирование HTML, коды возврата CLI, выбор набора (`--list`, `--dataset`, интерактивно), сборка сайта и переключатель наборов | `python -m pytest -v` (45 тестов из `tests/`) | успешно |
 
 Проверка №1 идёт по самому CSV, а не через парсер проекта, поэтому ловит
 испорченные данные независимо от кода. Проверка №4 — главная: она
@@ -87,19 +87,24 @@
   `scripts/verify_result.py` независимым пересчётом (через `Decimal`, своим
   кодом, а не импортом модуля проекта) сверяет количество трат, итог, суммы
   по категориям и месяцам, самую крупную трату, период, `manifest.json`,
-  `report.md` и `dashboard.html`; job **publish** скачивает артефакт и
-  коммитит его в `reports/latest/`; job **pages** публикует дашборд на
-  GitHub Pages.
+  `report.md` и `dashboard.html`; там же `python -m src.site` собирает сайт:
+  страницу на каждый набор из `data/` и `index.html` с выпадающим списком;
+  job **publish** скачивает артефакт отчёта и коммитит его в `reports/latest/`;
+  job **pages** публикует сайт на GitHub Pages.
 - **Ссылка на успешный запуск:**
   https://github.com/matvej00/AI-Engineering-Lab/actions/runs/47647040480
   — все три job (`build`, `publish`, `pages`) завершены успешно.
 - **Результат, созданный CI:**
   https://github.com/matvej00/AI-Engineering-Lab/blob/main/reports/latest/report.md
   (рядом: `summary.json`, `dashboard.html`, `verification.json` с протоколом
-  проверки; вкладка **Artifacts** запуска — архив `expense-report`).
+  проверки; вкладка **Artifacts** запуска — архивы `expense-report` и
+  `expense-site`).
 - **Сайт на GitHub Pages:** https://matvej00.github.io/AI-Engineering-Lab/ —
-  собирается job `pages` из `dashboard.html` того же запуска
-  (`upload-pages-artifact` + `deploy-pages`), source Pages — «GitHub Actions».
+  на странице есть список «Набор данных»: `expenses`, `vacation`, `study`,
+  `family`, `freelance`, `moving`. Каждому набору соответствует отдельная
+  страница `<набор>.html`, которые собирает job `build` через
+  `python -m src.site`; `pages` публикует их через `upload-pages-artifact` +
+  `deploy-pages` (source Pages — «GitHub Actions»).
 - **Где увидеть, что результат создан именно CI:**
   коммит
   [`3e8bbe2`](https://github.com/matvej00/AI-Engineering-Lab/commit/3e8bbe2856e99570a14b08b0ddfc22851ef364bf)
@@ -134,7 +139,8 @@
 ## Как проверить за минуту
 
 1. Открыть https://matvej00.github.io/AI-Engineering-Lab/ — дашборд, который
-   опубликовал Project CI, и сравнить итог с `data/expenses.csv`.
+   опубликовал Project CI; выбрать набор в списке «Набор данных» и сравнить
+   итог с соответствующим CSV из `data/`.
 2. Открыть Quality CI (запуск 47647040388): в Summary — таблица проверок,
    в шагах — команды и их вывод.
 3. Открыть Project CI (запуск 47647040480): job build показывает `[VERIFY] PASS`

@@ -42,11 +42,22 @@ jobs:
       - name: Показать отчёт в Summary запуска
         run: cat dist/report.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Собрать сайт со всеми наборами (python -m src.site)
+        run: python -m src.site --data data --output site
+
       - name: Выгрузить артефакт отчёта
         uses: actions/upload-artifact@v4
         with:
           name: expense-report
           path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Выгрузить артефакт сайта
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-site
+          path: site/
           if-no-files-found: error
           retention-days: 30
 
@@ -103,16 +114,11 @@ jobs:
       name: github-pages
       url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
-      - name: Получить артефакт отчёта
+      - name: Получить сайт со всеми наборами
         uses: actions/download-artifact@v4
         with:
-          name: expense-report
+          name: expense-site
           path: site
-
-      - name: Сделать index.html из дашборда
-        run: |
-          cp site/dashboard.html site/index.html
-          ls -la site
 
       - name: Настроить GitHub Pages
         uses: actions/configure-pages@v5
@@ -154,6 +160,8 @@ jobs:
             echo ""
             echo "**https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/**"
             echo ""
-            echo "Страница собрана из \`dashboard.html\`, который создан job \`build\` этого запуска."
+            echo "На сайте есть страница для каждого набора из \`data/\`; файл для"
+            echo "анализа выбирается в выпадающем списке «Набор данных» на самой странице."
+            echo "Сайт собран job \`build\` этого запуска (\`python -m src.site\`)."
           } >> "$GITHUB_STEP_SUMMARY"
 
